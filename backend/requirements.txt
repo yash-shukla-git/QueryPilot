@@ -1,0 +1,7 @@
+fastapi
+uvicorn
+langgraph
+google-genai
+psycopg[binary]
+redis
+sqlglot>=25
