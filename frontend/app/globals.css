@@ -18,3 +18,7 @@ pre { margin: 0; padding: 14px; background: #14181f; color: #e6edf3; border-radi
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { padding: 8px 12px; text-align: left; border-bottom: 1px solid #eceff3; white-space: nowrap; }
 th { background: #f0f2f5; }
+.dataset { margin-top: 40px; padding-top: 8px; border-top: 1px solid #dfe3e9; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.tabs button { padding: 6px 10px; font-size: 13px; background: #e4e8ef; color: #1c1f23; }
+.tabs button.active { background: #1f4fd8; color: #fff; }

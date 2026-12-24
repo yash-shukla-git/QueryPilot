@@ -1,4 +1,4 @@
-from .db import admin
+from .db import admin, run_readonly
 from .llm import embed
 
 COLUMNS_SQL = """
@@ -54,3 +54,14 @@ def retrieve_tables(question, k):
             "SELECT table_name, description FROM schema_embeddings ORDER BY embedding <=> %s::vector LIMIT %s",
             (vector_literal(vector), k),
         ).fetchall()
+
+
+def dataset_preview(sample_rows=5):
+    with admin() as conn:
+        tables = [(name, comment) for name, comment, _ in conn.execute(COLUMNS_SQL + " ORDER BY c.table_name")]
+    preview = []
+    for name, comment in tables:
+        # Sample rows go through the read-only role, like every other query shown to users.
+        columns, rows = run_readonly(f"SELECT * FROM {name} ORDER BY 1 LIMIT {sample_rows}")
+        preview.append({"name": name, "description": comment, "columns": columns, "rows": rows})
+    return preview

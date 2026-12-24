@@ -1,12 +1,77 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const EXAMPLES = [
   "Top 5 customers by total spending",
   "Monthly revenue in 2024",
   "Which products are below their reorder level?",
 ];
+
+function DataTable({ columns, rows }) {
+  return (
+    <div className="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            {columns.map((name, i) => (
+              <th key={i}>{name}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            <tr key={i}>
+              {row.map((value, j) => (
+                <td key={j}>{value === null ? "NULL" : String(value)}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Dataset() {
+  const [tables, setTables] = useState([]);
+  const [selected, setSelected] = useState("customers");
+
+  useEffect(() => {
+    fetch("/api/schema")
+      .then((res) => (res.ok ? res.json() : { tables: [] }))
+      .then((data) => setTables(data.tables))
+      .catch(() => {});
+  }, []);
+
+  if (tables.length === 0) return null;
+  const table = tables.find((t) => t.name === selected) || tables[0];
+
+  return (
+    <section className="dataset">
+      <h2>What you can ask about</h2>
+      <p className="meta">
+        A sample e-commerce database with {tables.length} tables. Pick a table to see its columns and a few rows.
+      </p>
+      <div className="tabs">
+        {tables.map((t) => (
+          <button
+            key={t.name}
+            type="button"
+            className={t.name === table.name ? "active" : ""}
+            onClick={() => setSelected(t.name)}
+          >
+            {t.name}
+          </button>
+        ))}
+      </div>
+      <p className="meta">
+        {table.description}. First {table.rows.length} rows shown.
+      </p>
+      <DataTable columns={table.columns} rows={table.rows} />
+    </section>
+  );
+}
 
 export default function Home() {
   const [question, setQuestion] = useState("");
@@ -89,30 +154,13 @@ export default function Home() {
           {!result.error && (
             <>
               <h2>Results ({result.rows.length} rows)</h2>
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      {result.columns.map((name, i) => (
-                        <th key={i}>{name}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.rows.map((row, i) => (
-                      <tr key={i}>
-                        {row.map((value, j) => (
-                          <td key={j}>{value === null ? "NULL" : String(value)}</td>
-                        ))}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <DataTable columns={result.columns} rows={result.rows} />
             </>
           )}
         </>
       )}
+
+      <Dataset />
     </main>
   );
 }

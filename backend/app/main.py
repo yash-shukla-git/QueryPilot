@@ -1,6 +1,7 @@
 import hashlib
 import json
 import time
+from functools import lru_cache
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
@@ -10,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from .agent import answer
 from .config import CACHE_TTL, DAILY_LIMIT, RATE_LIMIT_PER_MINUTE, REDIS_URL
-from .schema_index import ensure_index
+from .schema_index import dataset_preview, ensure_index
 
 cache = redis.Redis.from_url(REDIS_URL, decode_responses=True)
 
@@ -43,6 +44,12 @@ def count_hit(key, ttl):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/api/schema")
+@lru_cache
+def schema():
+    return {"tables": dataset_preview()}
 
 
 @app.post("/api/query")
