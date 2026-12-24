@@ -25,10 +25,12 @@ export default function Home() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question: text }),
       });
+      if (res.status === 503) throw new Error("Demo backend is being set up");
+      if (res.status === 429) throw new Error("Rate limit reached. Please try again later.");
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       setResult(await res.json());
     } catch (e) {
-      setFailure(e.message);
+      setFailure(e instanceof TypeError ? "Demo backend is being set up" : e.message);
     } finally {
       setLoading(false);
     }
@@ -60,7 +62,7 @@ export default function Home() {
         ))}
       </div>
 
-      {failure && <div className="error">{failure}</div>}
+      {failure && <div className={failure === "Demo backend is being set up" ? "notice" : "error"}>{failure}</div>}
 
       {result && (
         <>
