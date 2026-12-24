@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: querypilot-backend
+    runtime: docker
+    plan: free
+    rootDir: backend
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_DSN
+        sync: false
+      - key: READONLY_DSN
+        sync: false
+      - key: REDIS_URL
+        sync: false
