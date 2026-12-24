@@ -38,6 +38,15 @@ Checked on the live site on 2026-12-24: five eval questions (ids 2, 4, 43, 58, 6
 
 `backend/eval/questions.json` has 100 questions, each with a hand-written reference query: 25 easy (one table), 30 medium (joins and grouping), 25 hard (multi-join, window functions, subqueries) and 20 vague (short, underspecified questions such as "Who are our best customers?").
 
+Examples from the set:
+
+| Difficulty | Example | Another example |
+| --- | --- | --- |
+| Easy | How many orders were placed in 2024? | What is the name and price of the cheapest product? |
+| Medium | How many customers have more than one address? | Which categories are children of the Electronics category? Return their names. |
+| Hard | For each month of 2024, what was the total order amount and the cumulative total since the start of the year? Return the month number, the monthly total and the cumulative total. | How many distinct customers have reviewed a product that they never ordered? |
+| Vague | Who are our best customers? | Do coupons work? |
+
 A question passes when the agent's rows equal the reference rows, ignoring row order and column order, with numbers compared to 2 decimals. The run calls the agent directly, so the cache and rate limits are not involved.
 
 ```
