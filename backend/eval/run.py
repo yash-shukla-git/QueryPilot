@@ -4,6 +4,7 @@ import time
 from collections import Counter
 from pathlib import Path
 
+import httpx
 import sqlglot
 from google.genai import errors
 from sqlglot import exp
@@ -31,8 +32,10 @@ def with_backoff(fn):
             if e.code not in RETRYABLE:
                 raise
             print(f"    Gemini returned {e.code}, waiting {delay}s")
-            time.sleep(delay)
-            delay *= 2
+        except httpx.TransportError as e:
+            print(f"    Connection to Gemini failed ({type(e).__name__}), waiting {delay}s")
+        time.sleep(delay)
+        delay *= 2
     raise QuotaExhausted()
 
 
