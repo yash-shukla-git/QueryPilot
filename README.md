@@ -41,7 +41,7 @@ The app is set up for Vercel (frontend), Render (backend), Neon (Postgres with p
 - **Backend:** `render.yaml` builds `backend/Dockerfile`. It needs `GEMINI_API_KEY`, `ADMIN_DSN`, `READONLY_DSN` and `REDIS_URL`.
 - **Frontend:** deploy with root directory `frontend` and set `BACKEND_URL`. While the backend is missing or asleep the page shows "Demo backend is being set up".
 
-Checked on the live site on 2026-12-25: five eval questions (ids 2, 4, 43, 58, 63) sent through the Vercel URL returned the same rows as their reference queries, in about 6 seconds each, and a repeated question came back from the cache in about 1 second.
+Checked on the live site on 2026-12-24: five eval questions (ids 2, 4, 43, 58, 63) sent through the Vercel URL returned the same rows as their reference queries, in about 6 seconds each, and a repeated question came back from the cache in about 1 second.
 
 ## Evaluation
 
