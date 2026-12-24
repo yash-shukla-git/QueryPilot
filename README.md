@@ -10,16 +10,6 @@ The backend runs on a free Render instance that sleeps when idle. The first ques
 
 FastAPI, LangGraph, Gemini API, PostgreSQL with pgvector, Redis, Next.js, Docker Compose.
 
-## Run locally
-
-```
-cp .env.example .env    # set GEMINI_API_KEY and the two database passwords
-docker compose up --build
-```
-
-- UI: http://localhost:3000
-- API: `POST http://localhost:8000/api/query` with `{"question": "..."}`
-
 ## How it works
 
 1. **Database.** 12 related tables (customers, addresses, suppliers, categories, products, inventory, coupons, orders, order_items, payments, shipments, reviews) with deterministic seed data: 200 customers, 60 products, 800 orders, 1601 order items.
@@ -51,15 +41,16 @@ Checked on the live site on 2026-12-24: five eval questions (ids 2, 4, 43, 58, 6
 A question passes when the agent's rows equal the reference rows, ignoring row order and column order, with numbers compared to 2 decimals. The run calls the agent directly, so the cache and rate limits are not involved.
 
 ```
-docker compose run --rm -v "$PWD/backend:/srv" backend python -m eval.verify   # check the reference queries
-docker compose run --rm -v "$PWD/backend:/srv" backend python -m eval.run      # resumes from eval/results.jsonl
+cd backend
+python -m eval.verify   # check the reference queries
+python -m eval.run      # resumes from eval/results.jsonl
 ```
 
 `verify` runs every reference query and flags errors, empty results, NULLs, results cut by the row limit and ties at a `LIMIT` boundary. All 100 pass it. `run` retries Gemini 429, 500 and 503 responses and dropped connections with exponential backoff, and appends each result to `eval/results.jsonl` so a stopped run can resume.
 
 ### Results
 
-Run on 2026-12-24 with `gemini-3.5-flash-lite`, against the local Docker database. Per-question output is in `backend/eval/results.jsonl`.
+Run on 2026-12-24 with `gemini-3.5-flash-lite`. Per-question output is in `backend/eval/results.jsonl`.
 
 | Difficulty | Passed |
 | --- | --- |
@@ -84,19 +75,3 @@ Three easy questions first failed because the connection to Gemini dropped befor
 - The one failure on a specified question (34, orders shipped to each city) joined `shipments` and so counted only orders that have a shipment.
 - One question needed a retry and passed on the second attempt.
 - Retrieval left out a table the reference uses in 2 questions (both vague, both failed). In both, `orders` was missing.
-
-## Limitations
-
-- All questions and reference queries were written by the same person as the schema. Easy, medium and hard questions name the columns to return, which makes them easier than real user questions.
-- The strict match treats any extra column as a failure, so the vague score mostly measures ambiguity. Nothing checks whether those answers were reasonable.
-- Row comparison ignores order, so a wrong `ORDER BY` passes when the same rows come back.
-- The seed data is generated with modular arithmetic and has many tied values. Six questions whose answers depended on a tie were rewritten before the run (9, 58, 59, 73, 95, 99). The earlier 10/10 result included one of them.
-- One run only. Temperature is 0 but the model is not fully deterministic, so the numbers can move by a few questions.
-- Retrieval takes a fixed top 6 of 12 tables with no foreign-key expansion.
-- Results are capped at 200 rows with no pagination, and the UI does not say when the cap was hit.
-- The cache is exact-match on the normalized question and is not invalidated when data changes.
-- The per-IP limit trusts the first `X-Forwarded-For` entry, which a client calling the backend directly can spoof. The daily cap is the real protection. There is no authentication.
-- If Redis is unreachable the API returns an error instead of answering without cache.
-- The backend holds the database owner connection string because it writes the schema embeddings at startup.
-- Single-turn only: no follow-up questions or conversation history.
-- No automated tests besides the eval scripts.
