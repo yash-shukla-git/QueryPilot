@@ -1,9 +1,9 @@
 import hashlib
 import json
 import time
-from functools import lru_cache
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
+from functools import lru_cache
 
 import redis
 from fastapi import FastAPI, HTTPException, Request
@@ -18,6 +18,7 @@ cache = redis.Redis.from_url(REDIS_URL, decode_responses=True)
 
 @asynccontextmanager
 async def lifespan(app):
+    # Embed the table descriptions once, before the first request.
     ensure_index()
     yield
 
@@ -35,6 +36,7 @@ def client_ip(request):
 
 
 def count_hit(key, ttl):
+    # Fixed-window counter: the key expires on its own, so no cleanup is needed.
     count = cache.incr(key)
     if count == 1:
         cache.expire(key, ttl)
@@ -55,7 +57,7 @@ def schema():
 @app.post("/api/query")
 def query(body: QueryRequest, request: Request):
     minute = int(time.time() // 60)
-    if count_hit(f"rate:ip:{client_ip(request)}:{minute}", 120) > RATE_LIMIT_PER_MINUTE:
+    if count_hit(f"rate:ip:{client_ip(request)}:{minute}", ttl=120) > RATE_LIMIT_PER_MINUTE:
         raise HTTPException(429, "Too many requests. Try again in a minute.")
 
     normalized = " ".join(body.question.lower().split())
@@ -66,7 +68,7 @@ def query(body: QueryRequest, request: Request):
 
     # The daily cap protects the Gemini quota, so cache hits do not count.
     today = datetime.now(timezone.utc).date().isoformat()
-    if count_hit(f"rate:day:{today}", 172800) > DAILY_LIMIT:
+    if count_hit(f"rate:day:{today}", ttl=2 * 86400) > DAILY_LIMIT:
         raise HTTPException(429, "Daily demo limit reached. Try again tomorrow.")
 
     result = answer(body.question)

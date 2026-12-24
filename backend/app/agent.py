@@ -92,6 +92,7 @@ def after_execute(state):
     return "generate" if state.get("error") and can_retry(state) else END
 
 
+# retrieve -> generate -> validate -> execute, looping back to generate when validation or execution fails.
 graph = StateGraph(State)
 graph.add_node("retrieve", retrieve)
 graph.add_node("generate", generate)

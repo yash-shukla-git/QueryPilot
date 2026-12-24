@@ -71,6 +71,7 @@ def run_case(case):
     except QuotaExhausted:
         raise
     except Exception as e:
+        # Anything else is the agent's own failure and counts against it.
         return {**record, "passed": False, "failure": "agent_exception", "error": f"{type(e).__name__}: {e}"}
     passed = not result["error"] and normalize(result["rows"]) == normalize(rows)
     return {

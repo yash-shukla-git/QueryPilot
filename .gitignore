@@ -1,13 +1,10 @@
 .env
 .env.*
 !.env.example
-.claude/
-CLAUDE.md
-NOTES.md
 node_modules/
 .next/
 __pycache__/
 *.pyc
 .venv/
-.neon
 .DS_Store
+.idea/

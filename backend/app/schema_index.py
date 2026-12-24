@@ -7,6 +7,7 @@ SELECT c.table_name, obj_description(c.table_name::regclass) AS comment,
 FROM information_schema.columns c
 WHERE c.table_schema = 'public' AND c.table_name <> 'schema_embeddings'
 GROUP BY c.table_name
+ORDER BY c.table_name
 """
 
 CONSTRAINTS_SQL = """
@@ -58,11 +59,10 @@ def retrieve_tables(question, k):
 
 def dataset_preview(sample_rows=5):
     with admin() as conn:
-        tables = [(name, comment) for name, comment, _ in conn.execute(COLUMNS_SQL + " ORDER BY c.table_name")]
+        tables = [(name, comment) for name, comment, _ in conn.execute(COLUMNS_SQL)]
     preview = []
     for name, comment in tables:
-        # Sample rows go through the read-only role, like every other query shown to users.
-        # A fixed pseudo-random sample: the first rows of a table are often unrepresentative.
+        # Ordering by a hash gives a fixed but mixed sample; the first rows of a table are often unrepresentative.
         columns, rows = run_readonly(
             f"SELECT * FROM (SELECT * FROM {name} t ORDER BY md5(t::text) LIMIT {sample_rows}) s ORDER BY 1"
         )
