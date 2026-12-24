@@ -1,0 +1,9 @@
+.env
+.claude/
+CLAUDE.md
+NOTES.md
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.venv/
