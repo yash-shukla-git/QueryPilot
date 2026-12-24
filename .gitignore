@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 .claude/
 CLAUDE.md
 NOTES.md
@@ -7,3 +9,4 @@ node_modules/
 __pycache__/
 *.pyc
 .venv/
+.neon
