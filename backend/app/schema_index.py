@@ -62,6 +62,9 @@ def dataset_preview(sample_rows=5):
     preview = []
     for name, comment in tables:
         # Sample rows go through the read-only role, like every other query shown to users.
-        columns, rows = run_readonly(f"SELECT * FROM {name} ORDER BY 1 LIMIT {sample_rows}")
+        # A fixed pseudo-random sample: the first rows of a table are often unrepresentative.
+        columns, rows = run_readonly(
+            f"SELECT * FROM (SELECT * FROM {name} t ORDER BY md5(t::text) LIMIT {sample_rows}) s ORDER BY 1"
+        )
         preview.append({"name": name, "description": comment, "columns": columns, "rows": rows})
     return preview

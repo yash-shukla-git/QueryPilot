@@ -32,7 +32,7 @@ docker compose up --build
 4. **Execution limits.** Queries run as a Postgres role that only has SELECT on the business tables, with a 5 second statement timeout, and are wrapped in an outer `LIMIT 200`.
 5. **Cache.** Successful answers are cached in Redis for one hour, keyed by the normalized question.
 6. **Rate limits.** 10 requests per minute per IP, and 300 uncached questions per day across all users (`RATE_LIMIT_PER_MINUTE`, `DAILY_LIMIT`). Both are counted in Redis.
-7. **Dataset browser.** `GET /api/schema` returns each table's description, columns and first 5 rows, read through the read-only role. The page shows them under the question box so users can see what they can ask about.
+7. **Dataset browser.** `GET /api/schema` returns each table's description, columns and a fixed sample of 5 rows, read through the read-only role. The page shows them under the question box so users can see what they can ask about.
 
 ## Deployment
 

@@ -23,7 +23,7 @@ function DataTable({ columns, rows }) {
           {rows.map((row, i) => (
             <tr key={i}>
               {row.map((value, j) => (
-                <td key={j}>{value === null ? "NULL" : String(value)}</td>
+                <td key={j}>{value === null ? "-" : String(value)}</td>
               ))}
             </tr>
           ))}
@@ -66,7 +66,7 @@ function Dataset() {
         ))}
       </div>
       <p className="meta">
-        {table.description}. First {table.rows.length} rows shown.
+        {table.description}. {table.rows.length} sample rows shown.
       </p>
       <DataTable columns={table.columns} rows={table.rows} />
     </section>
