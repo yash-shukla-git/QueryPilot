@@ -21,7 +21,9 @@ def to_json(value):
 def run_readonly(sql):
     # Wrapping enforces the row limit even when the generated SQL has its own LIMIT.
     wrapped = f"SELECT * FROM (\n{sql}\n) AS q LIMIT {MAX_ROWS}"
-    with psycopg.connect(READONLY_DSN, options=f"-c statement_timeout={TIMEOUT_MS}") as conn:
+    with psycopg.connect(READONLY_DSN) as conn:
+        # Set per session: pooled hosts reject startup options.
+        conn.execute(f"SET statement_timeout = {TIMEOUT_MS}")
         cur = conn.execute(wrapped)
         columns = [d.name for d in cur.description]
         rows = [[to_json(v) for v in row] for row in cur.fetchall()]
