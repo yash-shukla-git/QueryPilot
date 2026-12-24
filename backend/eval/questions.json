@@ -1,0 +1,22 @@
+[
+  {"question": "How many customers are there?",
+   "sql": "SELECT count(*) FROM customers"},
+  {"question": "How many customers are in each loyalty tier? Return the tier and the count.",
+   "sql": "SELECT loyalty_tier, count(*) FROM customers GROUP BY loyalty_tier"},
+  {"question": "What are the names of the 5 most expensive products, with their prices?",
+   "sql": "SELECT name, price FROM products ORDER BY price DESC LIMIT 5"},
+  {"question": "What is the total revenue from order items for each top-level or child category? Return the category name and revenue.",
+   "sql": "SELECT c.name, sum(oi.quantity * oi.unit_price) FROM categories c JOIN products p ON p.category_id = c.id JOIN order_items oi ON oi.product_id = p.id GROUP BY c.name"},
+  {"question": "How many orders have each status? Return the status and the count.",
+   "sql": "SELECT status, count(*) FROM orders GROUP BY status"},
+  {"question": "What is the total payment amount for each payment method? Return the method and the total.",
+   "sql": "SELECT method, sum(amount) FROM payments GROUP BY method"},
+  {"question": "Which products have a quantity on hand below their reorder level? Return the product name and quantity on hand.",
+   "sql": "SELECT p.name, i.quantity_on_hand FROM products p JOIN inventory i ON i.product_id = p.id WHERE i.quantity_on_hand < i.reorder_level"},
+  {"question": "What is the average number of days between shipped date and delivered date for each carrier, for delivered shipments? Return the carrier and the average.",
+   "sql": "SELECT carrier, avg(delivered_date - shipped_date) FROM shipments WHERE delivered_date IS NOT NULL GROUP BY carrier"},
+  {"question": "Which 5 products have the highest average review rating among products with at least 5 reviews? Return the product name and average rating.",
+   "sql": "SELECT p.name, avg(r.rating) FROM products p JOIN reviews r ON r.product_id = p.id GROUP BY p.id, p.name HAVING count(*) >= 5 ORDER BY avg(r.rating) DESC LIMIT 5"},
+  {"question": "For each supplier country, how many units were sold in orders that were not cancelled or refunded? Return the country and the units.",
+   "sql": "SELECT s.country, sum(oi.quantity) FROM suppliers s JOIN products p ON p.supplier_id = s.id JOIN order_items oi ON oi.product_id = p.id JOIN orders o ON o.id = oi.order_id WHERE o.status NOT IN ('cancelled','refunded') GROUP BY s.country"}
+]
